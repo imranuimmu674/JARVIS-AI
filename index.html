@@ -343,7 +343,49 @@
         }
         const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Puriyaala Immu, marupadiyum sollunga.";
         addMsg(reply, "jarvis");
-        speak(reply);
+        speak(let jarvisVoices = [];
+function loadJarvisVoices() {
+  if ("speechSynthesis" in window) {
+    jarvisVoices = window.speechSynthesis.getVoices();
+  }
+}
+if ("speechSynthesis" in window) {
+  loadJarvisVoices();
+  window.speechSynthesis.onvoiceschanged = loadJarvisVoices;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+
+  const cleanText = text
+    .replace(/[*#_`~]/g, "")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+    .trim();
+
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = "en-GB"; // Phone-la neenga select panna UK male voice
+
+  if (!jarvisVoices.length) {
+    jarvisVoices = window.speechSynthesis.getVoices();
+  }
+
+  const ukMale =
+    jarvisVoices.find(v => v.lang.toLowerCase() === "en-gb" && /male|daniel|george|google uk english male/i.test(v.name)) ||
+    jarvisVoices.find(v => v.lang.toLowerCase() === "en-gb") ||
+    jarvisVoices.find(v => v.lang.startsWith("en-IN")) ||
+    jarvisVoices[0];
+
+  if (ukMale) utter.voice = ukMale;
+
+  // "Butter" maari soft-ah illama crisp & clear-ah irukka:
+  utter.pitch = 0.90;
+  utter.rate = 1.02;
+  utter.volume = 1.0;
+
+  window.speechSynthesis.speak(utter);
+}
+ );
         statusText.textContent = "Ready — Tap to speak";
       } catch (err) {
         addMsg("Error: " + err.message, "jarvis");
