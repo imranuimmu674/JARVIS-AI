@@ -3,12 +3,17 @@ name: Test JARVIS Brain
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   run-jarvis:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
