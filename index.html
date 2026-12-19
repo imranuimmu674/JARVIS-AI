@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#030912" />
+  <title>JARVIS AI</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at center, #081c30 0%, #030912 70%);
+      color: #d8f6ff;
+      font-family: 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 16px 28px;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand {
+      font-size: 1.2rem;
+      letter-spacing: 4px;
+      font-weight: 700;
+      color: #00e5ff;
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+    }
+    .icon-btn {
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: #00e5ff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .reactor-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      margin: 16px 0;
+    }
+    .reactor {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,229,255,0.22) 0%, rgba(0,40,65,0.6) 65%, transparent 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 0 40px rgba(0, 229, 255, 0.35), inset 0 0 30px rgba(0, 229, 255, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+    }
+    .reactor:active { transform: scale(0.95); }
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid transparent;
+    }
+    .ring.outer {
+      width: 196px;
+      height: 196px;
+      border-top-color: #00e5ff;
+      border-bottom-color: #00e5ff;
+      animation: spin 8s linear infinite;
+    }
+    .ring.mid {
+      width: 150px;
+      height: 150px;
+      border-left-color: #7ef9ff;
+      border-right-color: #7ef9ff;
+      border-style: dashed;
+      animation: spinReverse 6s linear infinite;
+    }
+    .core {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, #6ef7ff 35%, #00bcd4 75%, #005b70 100%);
+      box-shadow: 0 0 28px #00e5ff, 0 0 55px rgba(0, 229, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: #01212c;
+    }
+    .reactor.listening {
+      box-shadow: 0 0 65px rgba(0, 255, 195, 0.75), inset 0 0 40px rgba(0, 255, 195, 0.5);
+    }
+    .reactor.listening .core {
+      background: radial-gradient(circle, #ffffff 0%, #7dffcf 40%, #00e676 100%);
+      animation: pulse 0.9s ease-in-out infinite;
+    }
+    .reactor.thinking .ring.outer { animation-duration: 1.5s; }
+    .reactor.thinking .ring.mid { animation-duration: 1s; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .status {
+      font-size: 0.95rem;
+      color: #7ef9ff;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .chat-box {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(5, 25, 42, 0.72);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      border-radius: 16px;
+      padding: 14px;
+      min-height: 120px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.93rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: rgba(0, 229, 255, 0.16);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+    }
+    .msg.jarvis {
+      align-self: flex-start;
+      background: rgba(0, 110, 150, 0.28);
+      border: 1px solid rgba(126, 249, 255, 0.3);
+    }
+
+    .input-row {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      gap: 8px;
+    }
+    .input-row input {
+      flex: 1;
+      background: rgba(5, 25, 42, 0.88);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #e8fcff;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .send-btn {
+      background: #00e5ff;
+      color: #021a24;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #071e30;
+      border: 1px solid #00e5ff;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-card h3 { color: #00e5ff; font-size: 1.05rem; }
+    .modal-card p { font-size: 0.84rem; color: #a7dbe6; line-height: 1.4; }
+    .modal-card input, .modal-card select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: #03111c;
+      color: #e8fcff;
+      font-size: 0.92rem;
+    }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">J.A.R.V.I.S</div>
+    <button class="icon-btn" id="settingsBtn">⚙️ Key</button>
+  </header>
+
+  <div class="reactor-wrap">
+    <button class="reactor" id="reactorBtn" aria-label="Tap to speak">
+      <span class="ring outer"></span>
+      <span class="ring mid"></span>
+      <span class="core" id="coreLabel">TAP</span>
+    </button>
+    <div class="status" id="statusText">Arc Reactor Online — Tap to speak</div>
+  </div>
+
+  <div class="chat-box" id="chatBox">
+    <div class="msg jarvis">Vanakkam Immu! Reactor-ஐ tap பண்ணி பேசுங்க, இல்ல கீழே type பண்ணுங்க.</div>
+  </div>
+
+  <div class="input-row">
+    <input type="text" id="textInput" placeholder="Ask JARVIS..." />
+    <button class="send-btn" id="sendBtn">Send</button>
+  </div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-card">
+      <h3>JARVIS Setup</h3>
+      <p>உன்னுடைய Gemini API Key-ஐ இங்க paste பண்ணு. இது உன்னுடைய போன் browser-ல மட்டுமே save ஆகும்.</p>
+      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key" />
+      <select id="langSelect">
+        <option value="en-IN">Voice: Tanglish / English (India)</option>
+        <option value="ta-IN">Voice: Tamil (India)</option>
+      </select>
+      <div class="modal-actions">
+        <button class="icon-btn" id="closeModalBtn">Close</button>
+        <button class="send-btn" style="padding: 8px 16px;" id="saveKeyBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MODEL = "gemini-3.5-flash-lite";
+    const SYSTEM_PROMPT = "You are JARVIS, a personal Iron Man style AI voice assistant for Immu. Reply briefly, clearly, and helpfully in Tanglish or Tamil. Avoid markdown symbols like ** or # because replies are spoken aloud.";
+
+    const reactorBtn = document.getElementById("reactorBtn");
+    const coreLabel = document.getElementById("coreLabel");
+    const statusText = document.getElementById("statusText");
+    const chatBox = document.getElementById("chatBox");
+    const textInput = document.getElementById("textInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsModal = document.getElementById("settingsModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const langSelect = document.getElementById("langSelect");
+
+    apiKeyInput.value = localStorage.getItem("jarvis_api_key") || "";
+    langSelect.value = localStorage.getItem("jarvis_lang") || "en-IN";
+
+    settingsBtn.onclick = () => settingsModal.classList.add("open");
+    closeModalBtn.onclick = () => settingsModal.classList.remove("open");
+    saveKeyBtn.onclick = () => {
+      localStorage.setItem("jarvis_api_key", apiKeyInput.value.trim());
+      localStorage.setItem("jarvis_lang", langSelect.value);
+      settingsModal.classList.remove("open");
+      statusText.textContent = "API Key saved locally!";
+    };
+
+    function addMsg(text, who) {
+      const div = document.createElement("div");
+      div.className = `msg ${who}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = localStorage.getItem("jarvis_lang") || "en-IN";
+      utter.rate = 1.02;
+      window.speechSynthesis.speak(utter);
+    }
+
+    async function askJarvis(prompt) {
+      const apiKey = localStorage.getItem("jarvis_api_key");
+      if (!apiKey) {
+        statusText.textContent = "First tap ⚙️ Key and paste your API key!";
+        settingsModal.classList.add("open");
+        return;
+      }
+
+      addMsg(prompt, "user");
+      reactorBtn.classList.remove("listening");
+      reactorBtn.classList.add("thinking");
+      coreLabel.textContent = "...";
+      statusText.textContent = "Thinking...";
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents: [{ role: "user", parts: [{ text: prompt }] }]
+            })
+          }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || "API error");
+        }
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Puriyaala Immu, marupadiyum sollunga.";
+        addMsg(reply, "jarvis");
+        speak(reply);
+        statusText.textContent = "Ready — Tap to speak";
+      } catch (err) {
+        addMsg("Error: " + err.message, "jarvis");
+        statusText.textContent = "Error — Check API key / internet";
+      } finally {
+        reactorBtn.classList.remove("thinking");
+        coreLabel.textContent = "TAP";
+      }
+    }
+
+    sendBtn.onclick = () => {
+      const q = textInput.value.trim();
+      if (!q) return;
+      textInput.value = "";
+      askJarvis(q);
+    };
+    textInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendBtn.click();
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.interimResults = false;
+      recognition.onstart = () => {
+        reactorBtn.classList.add("listening");
+        coreLabel.textContent = "MIC";
+        statusText.textContent = "Listening...";
+      };
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        askJarvis(transcript);
+      };
+      recognition.onerror = (e) => {
+        reactorBtn.classList.remove("listening");
+        coreLabel.textContent = "TAP";
+        statusText.textContent = "Mic error: " + e.error;
+      };
+      recognition.onend = () => {
+        reactorBtn.classList.remove("listening");
+        if (!reactorBtn.classList.contains("thinking")) coreLabel.textContent = "TAP";
+      };
+    }
+
+    reactorBtn.onclick = () => {
+      if (!recognition) {
+        statusText.textContent = "Voice mic not supported — use text box below";
+        return;
+      }
+      recognition.lang = localStorage.getItem("jarvis_lang") || "en-IN";
+      recognition.start();
+    };
+  </script>
+</body>
+</html>
