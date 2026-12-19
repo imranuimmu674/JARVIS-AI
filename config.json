@@ -1,0 +1,9 @@
+{
+  "assistant_name": "JARVIS",
+  "owner": "Immu",
+  "device": "OnePlus 11R",
+  "mode": "hybrid",
+  "wake_word": "Hey Jarvis",
+  "wake_word_screen_off": true,
+  "language": "ta-IN"
+}
