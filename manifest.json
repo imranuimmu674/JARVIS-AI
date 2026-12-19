@@ -1,0 +1,19 @@
+{
+  "name": "JARVIS AI",
+  "short_name": "JARVIS",
+  "description": "Personal Iron Man style AI voice assistant",
+  "start_url": "/JARVIS-AI/",
+  "scope": "/JARVIS-AI/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#030912",
+  "theme_color": "#030912",
+  "icons": [
+    {
+      "src": "/JARVIS-AI/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
