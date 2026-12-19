@@ -1,4 +1,6 @@
 import json
+import os
+from google import genai
 
 # Load JARVIS configuration
 with open("config.json", "r", encoding="utf-8") as f:
@@ -6,18 +8,27 @@ with open("config.json", "r", encoding="utf-8") as f:
 
 ASSISTANT_NAME = config["assistant_name"]
 OWNER = config["owner"]
-MODE = config["mode"]
 WAKE_WORD = config["wake_word"]
 
+# Connect to Gemini API using secret GEMINI_API_KEY
+api_key = os.environ.get("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key)
+
+SYSTEM_PROMPT = (
+    f"You are {ASSISTANT_NAME}, a personal AI voice assistant for {OWNER}. "
+    "Reply briefly, clearly, and helpfully in Tamil or Tanglish."
+)
+
 def respond(user_command: str) -> str:
-    cmd = user_command.lower().strip()
-    if "hello" in cmd or "hi" in cmd or "vanakkam" in cmd:
-        return f"Vanakkam {OWNER}! Naan {ASSISTANT_NAME}. Sollunga, enna help venum?"
-    elif "status" in cmd:
-        return f"{ASSISTANT_NAME} active-aa irukku. Mode: {MODE}, Wake word: {WAKE_WORD}."
-    else:
-        return f"Neenga sonnadhu: '{user_command}'. Adutha step-la AI API connect pannidalam!"
+    if not api_key:
+        return "GEMINI_API_KEY kidaikkala! GitHub Secrets check pannunga."
+    interaction = client.interactions.create(
+        model="gemini-3.5-flash-lite",
+        system_instruction=SYSTEM_PROMPT,
+        input=user_command,
+    )
+    return interaction.output_text
 
 if __name__ == "__main__":
     print(f"{ASSISTANT_NAME} Ready! Waiting for '{WAKE_WORD}'...")
-    print(respond("status"))
+    print(respond("Vanakkam Jarvis, nee ready-aa irukkiya?"))
