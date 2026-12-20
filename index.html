@@ -687,3 +687,30 @@
   </script>
 </body>
 </html>
+<!-- Document Upload & Edit Section -->
+<div id="doc-section" style="margin-top: 20px; padding: 14px; border: 1px solid #00d4ff; border-radius: 12px; background: rgba(0, 20, 40, 0.7);">
+  <h3 style="margin: 0 0 10px 0; color: #00d4ff;">Document Editor</h3>
+
+  <!-- File Upload -->
+  <input type="file" id="docUpload" accept=".txt,.md,.csv,.json,.html,.js" style="color: white; margin-bottom: 10px; width: 100%;" />
+
+  <!-- Editable Document Area -->
+  <textarea id="docEditor" rows="10" placeholder="Upload panna document inga varum..."
+    style="width: 100%; box-sizing: border-box; padding: 10px; border-radius: 8px; background: #0b1622; color: #fff; border: 1px solid #1e3a5f; font-size: 14px;"></textarea>
+
+  <!-- AI Edit Instruction -->
+  <input type="text" id="docInstruction" placeholder="Enna edit pannanum? (e.g. Fix grammar, summarize, translate)"
+    style="width: 100%; box-sizing: border-box; padding: 10px; margin-top: 10px; border-radius: 8px; background: #0b1622; color: #fff; border: 1px solid #1e3a5f;" />
+
+  <!-- Buttons -->
+  <div style="display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
+    <button onclick="editDocWithJarvis()" style="flex: 1; padding: 10px; background: #00d4ff; color: #000; border: none; border-radius: 8px; font-weight: bold;">
+      AI Edit Pannu
+    </button>
+    <button onclick="downloadEditedDoc()" style="flex: 1; padding: 10px; background: #00ff88; color: #000; border: none; border-radius: 8px; font-weight: bold;">
+      Save / Download
+    </button>
+  </div>
+  <p id="docStatus" style="margin: 8px 0 0 0; font-size: 12px; color: #9fdcff;"></p>
+</div>
+
