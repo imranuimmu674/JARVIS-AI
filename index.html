@@ -444,5 +444,137 @@ function speak(text) {
     }
     
   </script>
+<!-- Hey Jarvis Wake Word Module -->
+<button id="wakeToggleBtn" style="
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #00f0ff;
+  background: rgba(0, 20, 30, 0.85);
+  color: #00f0ff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+">🎙️ Hey Jarvis: OFF</button>
+
+<script>
+(() => {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const toggleBtn = document.getElementById('wakeToggleBtn');
+
+  if (!SpeechRec) {
+    toggleBtn.textContent = 'Wake Word Not Supported';
+    toggleBtn.disabled = true;
+    return;
+  }
+
+  let wakeEnabled = false;
+  let isRestarting = false;
+  const rec = new SpeechRec();
+  rec.lang = 'en-IN';
+  rec.continuous = true;
+  rec.interimResults = true;
+
+  // UI elements-a automatically kandupidikka
+  const getInput = () => document.querySelector('input[type="text"], textarea');
+  const getSendBtn = () => Array.from(document.querySelectorAll('button'))
+    .find(b => b.textContent.trim().toLowerCase() === 'send');
+  const getTapBtn = () => Array.from(document.querySelectorAll('button, div'))
+    .find(el => el.textContent.trim().toUpperCase() === 'TAP');
+
+  function sendCommand(cmd) {
+    const input = getInput();
+    const sendBtn = getSendBtn();
+    if (input && sendBtn && cmd.trim()) {
+      input.value = cmd.trim();
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      sendBtn.click();
+    }
+  }
+
+  function startWake() {
+    if (!wakeEnabled || isRestarting) return;
+    try {
+      rec.start();
+    } catch (e) {
+      // Already running-na ignore pannidum
+    }
+  }
+
+  rec.onresult = (event) => {
+    const last = event.results[event.results.length - 1];
+    const transcript = last[0].transcript.toLowerCase().trim();
+
+    // Wake word variations
+    const wakeMatch = transcript.match(/\b(hey jarvis|hi jarvis|jarvis)\b/);
+    if (!wakeMatch) return;
+
+    const afterWake = transcript.slice(wakeMatch.index + wakeMatch[0].length).trim();
+
+    if (last.isFinal) {
+      if (afterWake.length > 0) {
+        // Ex: "Hey Jarvis what is the time" -> direct send
+        toggleBtn.textContent = '⚡ Heard: ' + afterWake;
+        sendCommand(afterWake);
+        setTimeout(() => {
+          if (wakeEnabled) toggleBtn.textContent = '🎙️ Hey Jarvis: ON';
+        }, 2000);
+      } else {
+        // Verum "Hey Jarvis" mattum sonna -> TAP button click pannum
+        const tapBtn = getTapBtn();
+        if (tapBtn) {
+          wakeEnabled = false;
+          rec.stop();
+          toggleBtn.textContent = '🎙️ Listening...';
+          tapBtn.click();
+          // 6 seconds apram wake mode thirumba ON aagum
+          setTimeout(() => {
+            wakeEnabled = true;
+            toggleBtn.textContent = '🎙️ Hey Jarvis: ON';
+            startWake();
+          }, 6000);
+        }
+      }
+    }
+  };
+
+  rec.onend = () => {
+    if (wakeEnabled) {
+      isRestarting = true;
+      setTimeout(() => {
+        isRestarting = false;
+        startWake();
+      }, 400);
+    }
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      wakeEnabled = false;
+      toggleBtn.textContent = 'Mic Blocked';
+    }
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    wakeEnabled = !wakeEnabled;
+    if (wakeEnabled) {
+      toggleBtn.textContent = '🎙️ Hey Jarvis: ON';
+      toggleBtn.style.background = '#00f0ff';
+      toggleBtn.style.color = '#00141e';
+      startWake();
+    } else {
+      toggleBtn.textContent = '🎙️ Hey Jarvis: OFF';
+      toggleBtn.style.background = 'rgba(0, 20, 30, 0.85)';
+      toggleBtn.style.color = '#00f0ff';
+      try { rec.stop(); } catch (e) {}
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
