@@ -3,578 +3,697 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#030912" />
-    <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  
-    <title>JARVIS AI</title>
+  <meta name="theme-color" content="#02080d" />
+  <title>J.A.R.V.I.S</title>
+  <link rel="manifest" href="manifest.json" />
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: radial-gradient(circle at center, #081c30 0%, #030912 70%);
-      color: #d8f6ff;
-      font-family: 'Segoe UI', Roboto, sans-serif;
-      min-height: 100vh;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at 50% 35%, #06212e 0%, #02080d 65%, #000000 100%);
+      color: #e6fbff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 16px 16px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 5px;
+      color: #7df9ff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
+      white-space: nowrap;
+    }
+
+    .wake-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      background: rgba(0, 25, 35, 0.85);
+      color: #7df9ff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .wake-btn.active {
+      background: #00e5ff;
+      color: #02121a;
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.7);
+    }
+
+    .key-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 249, 255, 0.45);
+      background: rgba(10, 30, 42, 0.8);
+      color: #b7f5ff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Center Reactor */
+    .center {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      padding: 20px 16px 28px;
-      overflow-x: hidden;
-    }
-
-    header {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .brand {
-      font-size: 1.2rem;
-      letter-spacing: 4px;
-      font-weight: 700;
-      color: #00e5ff;
-      text-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
-    }
-    .icon-btn {
-      background: rgba(0, 229, 255, 0.12);
-      border: 1px solid rgba(0, 229, 255, 0.45);
-      color: #00e5ff;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      cursor: pointer;
+      justify-content: center;
+      gap: 20px;
+      min-height: 0;
     }
 
     .reactor-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 18px;
-      margin: 16px 0;
-    }
-    .reactor {
       position: relative;
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(0,229,255,0.22) 0%, rgba(0,40,65,0.6) 65%, transparent 72%);
+      width: 220px;
+      height: 220px;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      border: none;
-      outline: none;
-      -webkit-tap-highlight-color: transparent;
-      box-shadow: 0 0 40px rgba(0, 229, 255, 0.35), inset 0 0 30px rgba(0, 229, 255, 0.3);
-      transition: transform 0.2s ease, box-shadow 0.3s ease;
     }
-    .reactor:active { transform: scale(0.95); }
+
     .ring {
       position: absolute;
       border-radius: 50%;
-      border: 2px solid transparent;
+      pointer-events: none;
     }
-    .ring.outer {
-      width: 196px;
-      height: 196px;
-      border-top-color: #00e5ff;
-      border-bottom-color: #00e5ff;
-      animation: spin 8s linear infinite;
-    }
-    .ring.mid {
-      width: 150px;
-      height: 150px;
-      border-left-color: #7ef9ff;
-      border-right-color: #7ef9ff;
-      border-style: dashed;
-      animation: spinReverse 6s linear infinite;
-    }
-    .core {
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #6ef7ff 35%, #00bcd4 75%, #005b70 100%);
-      box-shadow: 0 0 28px #00e5ff, 0 0 55px rgba(0, 229, 255, 0.7);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 0.78rem;
-      letter-spacing: 2px;
-      color: #01212c;
-    }
-    .reactor.listening {
-      box-shadow: 0 0 65px rgba(0, 255, 195, 0.75), inset 0 0 40px rgba(0, 255, 195, 0.5);
-    }
-    .reactor.listening .core {
-      background: radial-gradient(circle, #ffffff 0%, #7dffcf 40%, #00e676 100%);
-      animation: pulse 0.9s ease-in-out infinite;
-    }
-    .reactor.thinking .ring.outer { animation-duration: 1.5s; }
-    .reactor.thinking .ring.mid { animation-duration: 1s; }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes spinReverse { to { transform: rotate(-360deg); } }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
+    .ring-outer {
+      width: 210px;
+      height: 210px;
+      border: 2px solid transparent;
+      border-top-color: #00e5ff;
+      border-right-color: #00e5ff;
+      animation: spin 10s linear infinite;
+      opacity: 0.8;
+    }
+
+    .ring-mid {
+      width: 174px;
+      height: 174px;
+      border: 2px dashed rgba(125, 249, 255, 0.65);
+      animation: spinReverse 14s linear infinite;
+    }
+
+    .reactor-btn {
+      position: relative;
+      z-index: 5;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 2px solid rgba(180, 252, 255, 0.85);
+      background: radial-gradient(circle, #bffbff 0%, #26d9f5 48%, #007d99 100%);
+      color: #021821;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      cursor: pointer;
+      box-shadow: 0 0 32px rgba(0, 229, 255, 0.65), inset 0 0 18px rgba(255, 255, 255, 0.7);
+      touch-action: manipulation;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .reactor-btn:active {
+      transform: scale(0.94);
+    }
+
+    .reactor-wrap.listening .reactor-btn {
+      background: radial-gradient(circle, #ffffff 0%, #00ffcc 50%, #00997a 100%);
+      box-shadow: 0 0 46px rgba(0, 255, 204, 0.9), inset 0 0 20px rgba(255, 255, 255, 0.9);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .reactor-wrap.thinking .ring-outer {
+      animation-duration: 1.5s;
+    }
+
+    .reactor-wrap.speaking .reactor-btn {
+      animation: pulse 0.8s ease-in-out infinite;
     }
 
     .status {
-      font-size: 0.95rem;
-      color: #7ef9ff;
-      letter-spacing: 1px;
+      font-size: 14px;
+      color: #7eeeff;
+      letter-spacing: 0.6px;
       text-align: center;
+      min-height: 20px;
     }
 
-    .chat-box {
+    /* Output Card */
+    .output-box {
       width: 100%;
-      max-width: 440px;
-      background: rgba(5, 25, 42, 0.72);
-      border: 1px solid rgba(0, 229, 255, 0.28);
-      border-radius: 16px;
-      padding: 14px;
-      min-height: 120px;
-      max-height: 220px;
+      max-height: 155px;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .msg {
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 0.93rem;
-      line-height: 1.45;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      background: rgba(5, 28, 39, 0.72);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.12);
+      font-size: 15px;
+      line-height: 1.5;
+      color: #e8fdff;
+      white-space: pre-wrap;
       word-wrap: break-word;
     }
-    .msg.user {
-      align-self: flex-end;
-      background: rgba(0, 229, 255, 0.16);
-      border: 1px solid rgba(0, 229, 255, 0.35);
-    }
-    .msg.jarvis {
-      align-self: flex-start;
-      background: rgba(0, 110, 150, 0.28);
-      border: 1px solid rgba(126, 249, 255, 0.3);
+
+    /* Input Bar */
+    .input-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding-top: 12px;
+      z-index: 20;
     }
 
-    .input-row {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      gap: 8px;
-    }
-    .input-row input {
+    .input-bar input {
       flex: 1;
-      background: rgba(5, 25, 42, 0.88);
-      border: 1px solid rgba(0, 229, 255, 0.4);
-      border-radius: 12px;
-      padding: 12px 14px;
-      color: #e8fcff;
-      font-size: 0.95rem;
+      height: 46px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      background: rgba(4, 22, 31, 0.92);
+      color: #ffffff;
+      font-size: 15px;
       outline: none;
     }
-    .send-btn {
-      background: #00e5ff;
-      color: #021a24;
-      border: none;
-      border-radius: 12px;
-      padding: 0 18px;
-      font-weight: 700;
-      cursor: pointer;
+
+    .input-bar input::placeholder {
+      color: #7fa7b3;
     }
 
-    .modal {
+    .send-btn {
+      height: 46px;
+      padding: 0 22px;
+      border-radius: 14px;
+      border: none;
+      background: #00e5ff;
+      color: #021821;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .send-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Key Modal */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.75);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 10;
+      z-index: 100;
     }
-    .modal.open { display: flex; }
-    .modal-card {
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
       width: 100%;
       max-width: 380px;
-      background: #071e30;
-      border: 1px solid #00e5ff;
-      border-radius: 16px;
-      padding: 20px;
+      background: #061d28;
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      border-radius: 18px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.25);
     }
-    .modal-card h3 { color: #00e5ff; font-size: 1.05rem; }
-    .modal-card p { font-size: 0.84rem; color: #a7dbe6; line-height: 1.4; }
-    .modal-card input, .modal-card select {
+
+    .modal h3 {
+      font-size: 17px;
+      color: #7df9ff;
+    }
+
+    .modal label {
+      font-size: 12px;
+      color: #9edce6;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .modal input {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(0, 229, 255, 0.45);
-      background: #03111c;
-      color: #e8fcff;
-      font-size: 0.92rem;
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      background: #021017;
+      color: #ffffff;
+      font-size: 14px;
+      outline: none;
     }
-    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-secondary {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(125, 249, 255, 0.4);
+      background: transparent;
+      color: #c8f7ff;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: none;
+      background: #00e5ff;
+      color: #021821;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">J.A.R.V.I.S</div>
-    <button class="icon-btn" id="settingsBtn">⚙️ Key</button>
-  </header>
+  <div class="app">
+    <!-- Top Bar -->
+    <div class="topbar">
+      <div class="brand">J.A.R.V.I.S</div>
+      <button type="button" id="wakeBtn" class="wake-btn">Hey Jarvis: OFF</button>
+      <button type="button" id="keyBtn" class="key-btn">Key</button>
+    </div>
 
-  <div class="reactor-wrap">
-    <button class="reactor" id="reactorBtn" aria-label="Tap to speak">
-      <span class="ring outer"></span>
-      <span class="ring mid"></span>
-      <span class="core" id="coreLabel">TAP</span>
-    </button>
-    <div class="status" id="statusText">Arc Reactor Online — Tap to speak</div>
+    <!-- Center Arc Reactor -->
+    <div class="center">
+      <div id="reactorWrap" class="reactor-wrap">
+        <div class="ring ring-outer"></div>
+        <div class="ring ring-mid"></div>
+        <button type="button" id="tapBtn" class="reactor-btn">TAP</button>
+      </div>
+      <div id="statusText" class="status">Arc Reactor Online — Tap to speak</div>
+      <div id="outputBox" class="output-box">Vanakkam Immu! Reactor-ஐ tap பண்ணி பேசுங்க, இல்ல கீழே type பண்ணுங்க.</div>
+    </div>
+
+    <!-- Bottom Input -->
+    <div class="input-bar">
+      <input type="text" id="textInput" placeholder="Hi Jarvis" autocomplete="off" />
+      <button type="button" id="sendBtn" class="send-btn">Send</button>
+    </div>
   </div>
 
-  <div class="chat-box" id="chatBox">
-    <div class="msg jarvis">Vanakkam Immu! Reactor-ஐ tap பண்ணி பேசுங்க, இல்ல கீழே type பண்ணுங்க.</div>
-  </div>
-
-  <div class="input-row">
-    <input type="text" id="textInput" placeholder="Ask JARVIS..." />
-    <button class="send-btn" id="sendBtn">Send</button>
-  </div>
-
-  <div class="modal" id="settingsModal">
-    <div class="modal-card">
-      <h3>JARVIS Setup</h3>
-      <p>உன்னுடைய Gemini API Key-ஐ இங்க paste பண்ணு. இது உன்னுடைய போன் browser-ல மட்டுமே save ஆகும்.</p>
-      <input type="password" id="apiKeyInput" placeholder="Paste Gemini API Key" />
-      <select id="langSelect">
-        <option value="en-IN">Voice: Tanglish / English (India)</option>
-        <option value="ta-IN">Voice: Tamil (India)</option>
-      </select>
+  <!-- Settings Modal -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h3>Gemini API Settings</h3>
+      <div>
+        <label for="apiKeyInput">Gemini API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="AIza..." />
+      </div>
+      <div>
+        <label for="modelInput">Model Name</label>
+        <input type="text" id="modelInput" placeholder="gemini-2.0-flash" />
+      </div>
       <div class="modal-actions">
-        <button class="icon-btn" id="closeModalBtn">Close</button>
-        <button class="send-btn" style="padding: 8px 16px;" id="saveKeyBtn">Save</button>
+        <button type="button" id="closeModalBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="saveKeyBtn" class="btn-primary">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    const MODEL = "gemini-3.5-flash-lite";
-    const SYSTEM_PROMPT = "You are JARVIS, a personal Iron Man style AI voice assistant for Immu. Reply briefly, clearly, and helpfully in Tanglish or Tamil. Avoid markdown symbols like ** or # because replies are spoken aloud.";
+    (() => {
+      // Elements
+      const reactorWrap = document.getElementById('reactorWrap');
+      const tapBtn = document.getElementById('tapBtn');
+      const wakeBtn = document.getElementById('wakeBtn');
+      const keyBtn = document.getElementById('keyBtn');
+      const statusText = document.getElementById('statusText');
+      const outputBox = document.getElementById('outputBox');
+      const textInput = document.getElementById('textInput');
+      const sendBtn = document.getElementById('sendBtn');
 
-    const reactorBtn = document.getElementById("reactorBtn");
-    const coreLabel = document.getElementById("coreLabel");
-    const statusText = document.getElementById("statusText");
-    const chatBox = document.getElementById("chatBox");
-    const textInput = document.getElementById("textInput");
-    const sendBtn = document.getElementById("sendBtn");
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const apiKeyInput = document.getElementById('apiKeyInput');
+      const modelInput = document.getElementById('modelInput');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const saveKeyBtn = document.getElementById('saveKeyBtn');
 
-    const settingsBtn = document.getElementById("settingsBtn");
-    const settingsModal = document.getElementById("settingsModal");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const saveKeyBtn = document.getElementById("saveKeyBtn");
-    const apiKeyInput = document.getElementById("apiKeyInput");
-    const langSelect = document.getElementById("langSelect");
+      // Config
+      const STORAGE_KEY = 'jarvis_gemini_api_key';
+      const STORAGE_MODEL = 'jarvis_gemini_model';
+      const DEFAULT_MODEL = 'gemini-2.0-flash';
 
-    apiKeyInput.value = localStorage.getItem("jarvis_api_key") || "";
-    langSelect.value = localStorage.getItem("jarvis_lang") || "en-IN";
+      const getApiKey = () => (localStorage.getItem(STORAGE_KEY) || '').trim();
+      const getModel = () => (localStorage.getItem(STORAGE_MODEL) || DEFAULT_MODEL).trim();
 
-    settingsBtn.onclick = () => settingsModal.classList.add("open");
-    closeModalBtn.onclick = () => settingsModal.classList.remove("open");
-    saveKeyBtn.onclick = () => {
-      localStorage.setItem("jarvis_api_key", apiKeyInput.value.trim());
-      localStorage.setItem("jarvis_lang", langSelect.value);
-      settingsModal.classList.remove("open");
-      statusText.textContent = "API Key saved locally!";
-    };
+      // State Machine: idle | wake | command | thinking | speaking
+      let mode = 'idle';
+      let wakeEnabled = false;
+      let restartTimer = null;
+      let recognition = null;
 
-    function addMsg(text, who) {
-      const div = document.createElement("div");
-      div.className = `msg ${who}`;
-      div.textContent = text;
-      chatBox.appendChild(div);
-      chatBox.scrollTop = chatBox.scrollHeight;
-    }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    function speak(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = localStorage.getItem("jarvis_lang") || "en-IN";
-      utter.rate = 1.02;
-      window.speechSynthesis.speak(utter);
-    }
-
-    async function askJarvis(prompt) {
-      const apiKey = localStorage.getItem("jarvis_api_key");
-      if (!apiKey) {
-        statusText.textContent = "First tap ⚙️ Key and paste your API key!";
-        settingsModal.classList.add("open");
-        return;
+      function setUIState(nextState, message) {
+        reactorWrap.classList.remove('listening', 'thinking', 'speaking');
+        if (nextState === 'command') reactorWrap.classList.add('listening');
+        if (nextState === 'thinking') reactorWrap.classList.add('thinking');
+        if (nextState === 'speaking') reactorWrap.classList.add('speaking');
+        if (message) statusText.textContent = message;
       }
 
-      addMsg(prompt, "user");
-      reactorBtn.classList.remove("listening");
-      reactorBtn.classList.add("thinking");
-      coreLabel.textContent = "...";
-      statusText.textContent = "Thinking...";
+      function clearRestartTimer() {
+        if (restartTimer) {
+          clearTimeout(restartTimer);
+          restartTimer = null;
+        }
+      }
 
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-              contents: [{ role: "user", parts: [{ text: prompt }] }]
-            })
+      function stopRecognition() {
+        clearRestartTimer();
+        if (recognition) {
+          try { recognition.onend = null; } catch (_) {}
+          try { recognition.abort(); } catch (_) {}
+          recognition = null;
+        }
+      }
+
+      function startRecognition(targetMode) {
+        if (!SpeechRec) {
+          statusText.textContent = 'Voice recognition indha browser-la support illa';
+          return;
+        }
+
+        stopRecognition();
+        mode = targetMode;
+
+        const rec = new SpeechRec();
+        recognition = rec;
+        rec.lang = 'en-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.continuous = (targetMode === 'wake');
+
+        if (targetMode === 'command') {
+          setUIState('command', 'Listening... Pesunga Immu');
+        } else if (targetMode === 'wake') {
+          setUIState('idle', 'Wake mode ON — "Hey Jarvis" nu sollunga');
+        }
+
+        rec.onresult = (event) => {
+          const result = event.results[event.results.length - 1];
+          if (!result || !result[0]) return;
+          const spoken = result[0].transcript.trim();
+          const lower = spoken.toLowerCase();
+
+          if (mode === 'wake') {
+            const match = lower.match(/\b(hey jarvis|hi jarvis|jarvis)\b/);
+            if (!match) return;
+
+            const cmd = spoken.slice(match.index + match[0].length).trim();
+            if (cmd.length > 0) {
+              stopRecognition();
+              askJarvis(cmd);
+            } else {
+              // Just "Hey Jarvis" -> switch to single command listen
+              startRecognition('command');
+            }
+          } else if (mode === 'command') {
+            stopRecognition();
+            if (spoken.length > 0) {
+              askJarvis(spoken);
+            } else {
+              resumeIdleOrWake();
+            }
           }
-        );
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error?.message || "API error");
+        };
+
+        rec.onerror = (e) => {
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+            wakeEnabled = false;
+            updateWakeButton();
+            stopRecognition();
+            mode = 'idle';
+            setUIState('idle', 'Mic permission blocked — Chrome Settings-la Allow pannunga');
+            return;
+          }
+          if (e.error === 'no-speech' && mode === 'command') {
+            resumeIdleOrWake();
+          }
+        };
+
+        rec.onend = () => {
+          if (mode === 'wake' && wakeEnabled) {
+            clearRestartTimer();
+            restartTimer = setTimeout(() => {
+              if (wakeEnabled && mode === 'wake') startRecognition('wake');
+            }, 350);
+          } else if (mode === 'command') {
+            resumeIdleOrWake();
+          }
+        };
+
+        try {
+          rec.start();
+        } catch (err) {
+          resumeIdleOrWake();
         }
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Puriyaala Immu, marupadiyum sollunga.";
-        addMsg(reply, "jarvis");
-        speak(let jarvisVoices = [];
-function loadJarvisVoices() {
-  if ("speechSynthesis" in window) {
-    jarvisVoices = window.speechSynthesis.getVoices();
-  }
-}
-if ("speechSynthesis" in window) {
-  loadJarvisVoices();
-  window.speechSynthesis.onvoiceschanged = loadJarvisVoices;
-}
-
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-
-  const cleanText = text
-    .replace(/[*#_`~]/g, "")
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
-    .trim();
-
-  const utter = new SpeechSynthesisUtterance(cleanText);
-  utter.lang = "en-GB"; // Phone-la neenga select panna UK male voice
-
-  if (!jarvisVoices.length) {
-    jarvisVoices = window.speechSynthesis.getVoices();
-  }
-
-  const ukMale =
-    jarvisVoices.find(v => v.lang.toLowerCase() === "en-gb" && /male|daniel|george|google uk english male/i.test(v.name)) ||
-    jarvisVoices.find(v => v.lang.toLowerCase() === "en-gb") ||
-    jarvisVoices.find(v => v.lang.startsWith("en-IN")) ||
-    jarvisVoices[0];
-
-  if (ukMale) utter.voice = ukMale;
-
-  // "Butter" maari soft-ah illama crisp & clear-ah irukka:
-  utter.pitch = 0.90;
-  utter.rate = 1.02;
-  utter.volume = 1.0;
-
-  window.speechSynthesis.speak(utter);
-}
- );
-        statusText.textContent = "Ready — Tap to speak";
-      } catch (err) {
-        addMsg("Error: " + err.message, "jarvis");
-        statusText.textContent = "Error — Check API key / internet";
-      } finally {
-        reactorBtn.classList.remove("thinking");
-        coreLabel.textContent = "TAP";
       }
-    }
 
-    sendBtn.onclick = () => {
-      const q = textInput.value.trim();
-      if (!q) return;
-      textInput.value = "";
-      askJarvis(q);
-    };
-    textInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendBtn.click();
-    });
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.interimResults = false;
-      recognition.onstart = () => {
-        reactorBtn.classList.add("listening");
-        coreLabel.textContent = "MIC";
-        statusText.textContent = "Listening...";
-      };
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        askJarvis(transcript);
-      };
-      recognition.onerror = (e) => {
-        reactorBtn.classList.remove("listening");
-        coreLabel.textContent = "TAP";
-        statusText.textContent = "Mic error: " + e.error;
-      };
-      recognition.onend = () => {
-        reactorBtn.classList.remove("listening");
-        if (!reactorBtn.classList.contains("thinking")) coreLabel.textContent = "TAP";
-      };
-    }
-
-    reactorBtn.onclick = () => {
-      if (!recognition) {
-        statusText.textContent = "Voice mic not supported — use text box below";
-        return;
+      function resumeIdleOrWake() {
+        if (wakeEnabled) {
+          clearRestartTimer();
+          restartTimer = setTimeout(() => {
+            if (wakeEnabled && mode !== 'thinking' && mode !== 'speaking') {
+              startRecognition('wake');
+            }
+          }, 400);
+        } else {
+          mode = 'idle';
+          setUIState('idle', 'Arc Reactor Online — Tap to speak');
+        }
       }
-      recognition.lang = localStorage.getItem("jarvis_lang") || "en-IN";
-      recognition.start();
-    };
-    if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
-    }
-    
+
+      function updateWakeButton() {
+        wakeBtn.textContent = wakeEnabled ? 'Hey Jarvis: ON' : 'Hey Jarvis: OFF';
+        wakeBtn.classList.toggle('active', wakeEnabled);
+      }
+
+      // Speak response with preferred male voice
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) {
+          resumeIdleOrWake();
+          return;
+        }
+
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        mode = 'speaking';
+        setUIState('speaking', 'Speaking...');
+
+        const clean = text.replace(/[*_`#]/g, '').trim();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = 'en-IN';
+        utter.rate = 0.96;
+        utter.pitch = 0.88;
+
+        const voices = window.speechSynthesis.getVoices();
+        const preferred =
+          voices.find(v => /en[-_]IN/i.test(v.lang) && /male|ravi|prabhat|rishabh|google/i.test(v.name)) ||
+          voices.find(v => /en[-_]IN/i.test(v.lang)) ||
+          voices.find(v => /en[-_](GB|US)/i.test(v.lang) && /male|daniel|david|mark/i.test(v.name)) ||
+          voices[0];
+
+        if (preferred) utter.voice = preferred;
+
+        utter.onend = () => {
+          resumeIdleOrWake();
+        };
+        utter.onerror = () => {
+          resumeIdleOrWake();
+        };
+
+        window.speechSynthesis.speak(utter);
+      }
+
+      // Call Gemini API
+      async function askJarvis(prompt) {
+        const query = prompt.trim();
+        if (!query) return;
+
+        const apiKey = getApiKey();
+        if (!apiKey) {
+          outputBox.textContent = 'First top-right "Key" button tap panni unga Gemini API key save pannunga Immu.';
+          setUIState('idle', 'API Key missing');
+          openModal();
+          return;
+        }
+
+        stopRecognition();
+        mode = 'thinking';
+        setUIState('thinking', 'Thinking...');
+        outputBox.textContent = 'You: ' + query + '\n\nThinking...';
+
+        const model = getModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{
+                  text: 'You are JARVIS, a bold, loyal, helpful personal AI assistant for Immu (Imran). Reply concisely (2-4 short sentences max) in natural Tanglish (Romanized Tamil mixed with simple English) so it sounds great when read aloud.'
+                }]
+              },
+              contents: [{
+                role: 'user',
+                parts: [{ text: query }]
+              }]
+            })
+          });
+
+          const data = await res.json();
+
+          if (!res.ok) {
+            const errMsg = data?.error?.message || `HTTP ${res.status}`;
+            outputBox.textContent = `Error: ${errMsg}`;
+            setUIState('idle', 'API Error — Key or Model check pannunga');
+            resumeIdleOrWake();
+            return;
+          }
+
+          const reply =
+            data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+            'Sorry Immu, reply generate aagala.';
+
+          outputBox.textContent = reply;
+          speakText(reply);
+        } catch (err) {
+          outputBox.textContent = 'Network error: Internet connection check pannunga.';
+          setUIState('idle', 'Connection failed');
+          resumeIdleOrWake();
+        }
+      }
+
+      // Modal Controls
+      function openModal() {
+        apiKeyInput.value = getApiKey();
+        modelInput.value = getModel();
+        modalBackdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('open');
+      }
+
+      // Event Listeners
+      tapBtn.addEventListener('click', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (mode === 'command') {
+          stopRecognition();
+          resumeIdleOrWake();
+        } else {
+          startRecognition('command');
+        }
+      });
+
+      wakeBtn.addEventListener('click', () => {
+        wakeEnabled = !wakeEnabled;
+        updateWakeButton();
+        if (wakeEnabled) {
+          startRecognition('wake');
+        } else {
+          stopRecognition();
+          mode = 'idle';
+          setUIState('idle', 'Arc Reactor Online — Tap to speak');
+        }
+      });
+
+      sendBtn.addEventListener('click', () => {
+        const val = textInput.value.trim();
+        if (!val) return;
+        textInput.value = '';
+        askJarvis(val);
+      });
+
+      textInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendBtn.click();
+        }
+      });
+
+      keyBtn.addEventListener('click', openModal);
+      closeModalBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      saveKeyBtn.addEventListener('click', () => {
+        const key = apiKeyInput.value.trim();
+        const model = modelInput.value.trim() || DEFAULT_MODEL;
+        localStorage.setItem(STORAGE_KEY, key);
+        localStorage.setItem(STORAGE_MODEL, model);
+        closeModal();
+        outputBox.textContent = key
+          ? `Key & Model (${model}) save aagiduchu Immu! Ippo TAP panni pesunga.`
+          : 'API Key empty-a irukku.';
+      });
+
+      // Preload voices on Android Chrome
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+    })();
   </script>
-<!-- Hey Jarvis Wake Word Module -->
-<button id="wakeToggleBtn" style="
-  position: fixed;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1px solid #00f0ff;
-  background: rgba(0, 20, 30, 0.85);
-  color: #00f0ff;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-">🎙️ Hey Jarvis: OFF</button>
-
-<script>
-(() => {
-  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const toggleBtn = document.getElementById('wakeToggleBtn');
-
-  if (!SpeechRec) {
-    toggleBtn.textContent = 'Wake Word Not Supported';
-    toggleBtn.disabled = true;
-    return;
-  }
-
-  let wakeEnabled = false;
-  let isRestarting = false;
-  const rec = new SpeechRec();
-  rec.lang = 'en-IN';
-  rec.continuous = true;
-  rec.interimResults = true;
-
-  // UI elements-a automatically kandupidikka
-  const getInput = () => document.querySelector('input[type="text"], textarea');
-  const getSendBtn = () => Array.from(document.querySelectorAll('button'))
-    .find(b => b.textContent.trim().toLowerCase() === 'send');
-  const getTapBtn = () => Array.from(document.querySelectorAll('button, div'))
-    .find(el => el.textContent.trim().toUpperCase() === 'TAP');
-
-  function sendCommand(cmd) {
-    const input = getInput();
-    const sendBtn = getSendBtn();
-    if (input && sendBtn && cmd.trim()) {
-      input.value = cmd.trim();
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      sendBtn.click();
-    }
-  }
-
-  function startWake() {
-    if (!wakeEnabled || isRestarting) return;
-    try {
-      rec.start();
-    } catch (e) {
-      // Already running-na ignore pannidum
-    }
-  }
-
-  rec.onresult = (event) => {
-    const last = event.results[event.results.length - 1];
-    const transcript = last[0].transcript.toLowerCase().trim();
-
-    // Wake word variations
-    const wakeMatch = transcript.match(/\b(hey jarvis|hi jarvis|jarvis)\b/);
-    if (!wakeMatch) return;
-
-    const afterWake = transcript.slice(wakeMatch.index + wakeMatch[0].length).trim();
-
-    if (last.isFinal) {
-      if (afterWake.length > 0) {
-        // Ex: "Hey Jarvis what is the time" -> direct send
-        toggleBtn.textContent = '⚡ Heard: ' + afterWake;
-        sendCommand(afterWake);
-        setTimeout(() => {
-          if (wakeEnabled) toggleBtn.textContent = '🎙️ Hey Jarvis: ON';
-        }, 2000);
-      } else {
-        // Verum "Hey Jarvis" mattum sonna -> TAP button click pannum
-        const tapBtn = getTapBtn();
-        if (tapBtn) {
-          wakeEnabled = false;
-          rec.stop();
-          toggleBtn.textContent = '🎙️ Listening...';
-          tapBtn.click();
-          // 6 seconds apram wake mode thirumba ON aagum
-          setTimeout(() => {
-            wakeEnabled = true;
-            toggleBtn.textContent = '🎙️ Hey Jarvis: ON';
-            startWake();
-          }, 6000);
-        }
-      }
-    }
-  };
-
-  rec.onend = () => {
-    if (wakeEnabled) {
-      isRestarting = true;
-      setTimeout(() => {
-        isRestarting = false;
-        startWake();
-      }, 400);
-    }
-  };
-
-  rec.onerror = (e) => {
-    if (e.error === 'not-allowed') {
-      wakeEnabled = false;
-      toggleBtn.textContent = 'Mic Blocked';
-    }
-  };
-
-  toggleBtn.addEventListener('click', () => {
-    wakeEnabled = !wakeEnabled;
-    if (wakeEnabled) {
-      toggleBtn.textContent = '🎙️ Hey Jarvis: ON';
-      toggleBtn.style.background = '#00f0ff';
-      toggleBtn.style.color = '#00141e';
-      startWake();
-    } else {
-      toggleBtn.textContent = '🎙️ Hey Jarvis: OFF';
-      toggleBtn.style.background = 'rgba(0, 20, 30, 0.85)';
-      toggleBtn.style.color = '#00f0ff';
-      try { rec.stop(); } catch (e) {}
-    }
-  });
-})();
-</script>
-
 </body>
 </html>
