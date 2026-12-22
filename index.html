@@ -319,7 +319,124 @@
     @keyframes pulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
-    }
+    .jarvis-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+}
+
+.preview-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 6px 12px;
+  background: rgba(0, 35, 50, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 12px;
+  color: #e6fbff;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+#file-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+.preview-close {
+  background: none;
+  border: none;
+  color: #ff6b6b;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  background: rgba(5, 22, 32, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.5);
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+
+.plus-btn, .send-btn {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.plus-btn {
+  background: rgba(0, 229, 255, 0.15);
+  color: #7df9ff;
+}
+
+.send-btn {
+  background: #00e5ff;
+  color: #02121a;
+  font-size: 17px;
+}
+
+.composer-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #e6fbff;
+  font-size: 15px;
+  padding: 6px 4px;
+}
+
+.plus-popup {
+  position: absolute;
+  bottom: 58px;
+  left: 0;
+  background: #071e29;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 14px;
+  padding: 6px;
+  z-index: 999;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  min-width: 185px;
+}
+
+.plus-popup button {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  background: none;
+  border: none;
+  color: #e6fbff;
+  text-align: left;
+  font-size: 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.plus-popup button:hover {
+  background: rgba(0, 229, 255, 0.12);
+}
+
   </style>
 </head>
 <body>
@@ -343,27 +460,37 @@
     </div>
 
     <!-- Bottom Input -->
-    <div class="input-bar">
-      <div id="file-preview" style="display:none; padding:6px 10px; background:#222; color:#fff; border-radius:8px; margin-bottom:6px; font-size:13px;">
-  <span id="file-name"></span>
-  <button onclick="clearFile()" style="margin-left:8px; color:#ff6b6b; background:none; border:none; font-weight:bold;">✕</button>
+    
+      <!-- Gemini-style Input Container -->
+<div class="jarvis-composer">
+
+  <!-- Photo / File Preview (Mela varum, Send ah thalladhu) -->
+  <div id="file-preview" class="preview-chip" style="display:none;">
+    <span id="file-name"></span>
+    <button type="button" onclick="clearFile()" class="preview-close">✕</button>
+  </div>
+
+  <!-- + Menu Popup -->
+  <div id="plus-menu" class="plus-popup" style="display:none;">
+    <button type="button" onclick="triggerUpload('camera')">📷 Camera</button>
+    <button type="button" onclick="triggerUpload('gallery')">🖼️ Gallery / Photo</button>
+    <button type="button" onclick="triggerUpload('file')">📄 File (PDF / TXT)</button>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
+  <input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="handleFile(event)">
+  <input type="file" id="file-input" accept=".pdf,.txt,.csv" style="display:none" onchange="handleFile(event)">
+
+  <!-- Bottom Pill Bar: [ + ] [ Input ] [ Send ] -->
+  <div class="composer-bar">
+    <button type="button" class="plus-btn" onclick="togglePlusMenu()">+</button>
+    <input type="text" id="textInput" class="composer-input" placeholder="Ask JARVIS..." />
+    <button type="button" id="sendBtn" class="send-btn">➤</button>
+  </div>
+
 </div>
 
-<div id="plus-menu" style="display:none; position:fixed; bottom:75px; left:15px; background:#1e1e2e; border:1px solid #333; border-radius:12px; padding:10px; z-index:999;">
-  <button onclick="triggerUpload('camera')" style="display:block; width:100%; padding:10px 15px; background:none; color:#fff; border:none; text-align:left; font-size:15px;">📷 Camera</button>
-  <button onclick="triggerUpload('gallery')" style="display:block; width:100%; padding:10px 15px; background:none; color:#fff; border:none; text-align:left; font-size:15px;">🖼️ Gallery / Photo</button>
-  <button onclick="triggerUpload('file')" style="display:block; width:100%; padding:10px 15px; background:none; color:#fff; border:none; text-align:left; font-size:15px;">📄 File (PDF / TXT)</button>
-</div>
-
-<input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
-<input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="handleFile(event)">
-<input type="file" id="file-input" accept=".pdf,.txt,.csv" style="display:none" onchange="handleFile(event)">
-
-<button onclick="togglePlusMenu()" style="width:40px; height:40px; border-radius:50%; background:#333; color:#fff; font-size:24px; border:none;">+</button>
-
-      <input type="text" id="textInput" placeholder="Hi Jarvis" autocomplete="off" />
-      <button type="button" id="sendBtn" class="send-btn">Send</button>
-    </div>
   </div>
 
   <!-- Settings Modal -->
