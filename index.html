@@ -344,6 +344,23 @@
 
     <!-- Bottom Input -->
     <div class="input-bar">
+      <div id="file-preview" style="display:none; padding:6px 10px; background:#222; color:#fff; border-radius:8px; margin-bottom:6px; font-size:13px;">
+  <span id="file-name"></span>
+  <button onclick="clearFile()" style="margin-left:8px; color:#ff6b6b; background:none; border:none; font-weight:bold;">✕</button>
+</div>
+
+<div id="plus-menu" style="display:none; position:fixed; bottom:75px; left:15px; background:#1e1e2e; border:1px solid #333; border-radius:12px; padding:10px; z-index:999;">
+  <button onclick="triggerUpload('camera')" style="display:block; width:100%; padding:10px 15px; background:none; color:#fff; border:none; text-align:left; font-size:15px;">📷 Camera</button>
+  <button onclick="triggerUpload('gallery')" style="display:block; width:100%; padding:10px 15px; background:none; color:#fff; border:none; text-align:left; font-size:15px;">🖼️ Gallery / Photo</button>
+  <button onclick="triggerUpload('file')" style="display:block; width:100%; padding:10px 15px; background:none; color:#fff; border:none; text-align:left; font-size:15px;">📄 File (PDF / TXT)</button>
+</div>
+
+<input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none" onchange="handleFile(event)">
+<input type="file" id="gallery-input" accept="image/*" style="display:none" onchange="handleFile(event)">
+<input type="file" id="file-input" accept=".pdf,.txt,.csv" style="display:none" onchange="handleFile(event)">
+
+<button onclick="togglePlusMenu()" style="width:40px; height:40px; border-radius:50%; background:#333; color:#fff; font-size:24px; border:none;">+</button>
+
       <input type="text" id="textInput" placeholder="Hi Jarvis" autocomplete="off" />
       <button type="button" id="sendBtn" class="send-btn">Send</button>
     </div>
@@ -369,6 +386,44 @@
   </div>
 
   <script>
+    let attachedFile = null;
+
+function togglePlusMenu() {
+  const menu = document.getElementById('plus-menu');
+  menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+}
+
+function triggerUpload(type) {
+  document.getElementById('plus-menu').style.display = 'none';
+  if (type === 'camera') document.getElementById('camera-input').click();
+  if (type === 'gallery') document.getElementById('gallery-input').click();
+  if (type === 'file') document.getElementById('file-input').click();
+}
+
+function handleFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    attachedFile = {
+      mimeType: file.type || 'text/plain',
+      data: e.target.result.split(',')[1],
+      name: file.name
+    };
+    document.getElementById('file-name').textContent = '📎 ' + file.name;
+    document.getElementById('file-preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearFile() {
+  attachedFile = null;
+  document.getElementById('file-preview').style.display = 'none';
+  document.getElementById('camera-input').value = '';
+  document.getElementById('gallery-input').value = '';
+  document.getElementById('file-input').value = '';
+}
+
     (() => {
       // Elements
       const reactorWrap = document.getElementById('reactorWrap');
