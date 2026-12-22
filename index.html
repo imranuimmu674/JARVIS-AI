@@ -611,7 +611,8 @@ function clearFile() {
       // Call Gemini API
       async function askJarvis(prompt) {
         const query = prompt.trim();
-        if (!query) return;
+        if (!query && !attachedFile) return;
+        
 
         const apiKey = getApiKey();
         if (!apiKey) {
@@ -629,24 +630,36 @@ function clearFile() {
         const model = getModel();
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-        try {
-          const res = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{
-                  text: 'You are JARVIS, a bold, loyal, helpful personal AI assistant for Immu (Imran). Reply concisely (2-4 short sentences max) in natural Tanglish (Romanized Tamil mixed with simple English) so it sounds great when read aloud.'
-                }]
-              },
-              contents: [{
-                role: 'user',
-                parts: [{ text: query }]
-              }]
-            })
-          });
+          try {
+    const parts = [{ text: query || 'Indha file/photo ah analyze panni sollu.' }];
 
-          const data = await res.json();
+    if (attachedFile) {
+      parts.push({
+        inline_data: {
+          mime_type: attachedFile.mimeType,
+          data: attachedFile.data
+        }
+      });
+    }
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: {
+          parts: [{
+            text: 'You are JARVIS, a bold, loyal, helpful personal AI assistant. Reply concisely in Tanglish.'
+          }]
+        },
+        contents: [{
+          role: 'user',
+          parts: parts
+        }]
+      })
+    });
+
+    if (attachedFile) clearFile();
+
 
           if (!res.ok) {
             const errMsg = data?.error?.message || `HTTP ${res.status}`;
