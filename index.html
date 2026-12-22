@@ -786,7 +786,8 @@ function clearFile() {
     });
 
     if (attachedFile) clearFile();
-
+    const data = await res.json();
+            
 
           if (!res.ok) {
             const errMsg = data?.error?.message || `HTTP ${res.status}`;
@@ -845,7 +846,8 @@ function clearFile() {
 
       sendBtn.addEventListener('click', () => {
         const val = textInput.value.trim();
-        if (!val) return;
+            if (!val && !attachedFile) return;
+        
         textInput.value = '';
         askJarvis(val);
       });
